@@ -17,9 +17,9 @@ class AppCacheTTL (private val context: Context,
 
 
     public override fun updateTime(key: String) {
-        val currentTime = System.currentTimeMillis()
+        val currentTime = appTime.currentTimeToLong()
         sharedPref.edit().apply {
-            putLong(key,appTime.currentTimeToLong())
+            putLong(key,currentTime)
             apply()
         }
     }
