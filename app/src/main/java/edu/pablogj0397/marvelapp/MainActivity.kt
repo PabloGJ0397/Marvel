@@ -13,10 +13,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
 import edu.pablogj0397.marvelapp.core.cache.AppCacheTTL
-import edu.pablogj0397.marvelapp.core.serialization.KotlinJsonSerializer
+import edu.pablogj0397.marvelapp.core.serialization.GsonJsonSerializer
 import edu.pablogj0397.marvelapp.core.time.LocalAppTime
 import edu.pablogj0397.marvelapp.features.superheroes.data.SuperheroDataRepository
 import edu.pablogj0397.marvelapp.features.superheroes.data.local.xml.SuperheroXmlLocalDataSource
+import edu.pablogj0397.marvelapp.features.superheroes.data.remote.mock.SuperHeroMockRemoteDataSource
 import edu.pablogj0397.marvelapp.features.superheroes.domain.GetSuperHeroUseCase
 import edu.pablogj0397.marvelapp.features.superheroes.domain.SuperHero
 import edu.pablogj0397.marvelapp.features.superheroes.presentation.SuperHeroListViewModel
@@ -29,12 +30,13 @@ class MainActivity : AppCompatActivity() {
                 SuperheroDataRepository(
                     SuperheroXmlLocalDataSource(
                         this,
-                        KotlinJsonSerializer.create(),
+                        GsonJsonSerializer.create(),
                         AppCacheTTL(
                             this,
                             LocalAppTime()
                         )
-                    )
+                    ),
+                    SuperHeroMockRemoteDataSource()
                 )
             )
         )
