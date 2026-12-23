@@ -5,7 +5,9 @@ import android.content.SharedPreferences
 import edu.pablogj0397.marvelapp.core.time.AppTime
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.Assert.*
+import io.mockk.verify
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -18,27 +20,80 @@ class AppCacheTTLTest {
 
     private lateinit var appCache: AppCacheTTL
 
-
     @Before
-    fun setUp(){
-        every { context.getString(any())} returns "app_cache"
-        every {context.getSharedPreferences("app_cache",Context.MODE_PRIVATE)}
-        every { sharedPref.edit()} returns editor
-        every { editor.putLong(any(),any())}returns editor
+    fun setUp() {
+        // Ojo: sharedPref se crea en el constructor, así que estos mocks
+        // tienen que estar listos ANTES de crear AppCacheTTL.
+        every { context.getString(any()) } returns "app_cache"
+        every { context.getSharedPreferences("app_cache", Context.MODE_PRIVATE) } returns sharedPref
+        every { sharedPref.edit() } returns editor
+        every { editor.putLong(any(), any()) } returns editor
 
-        appCache= AppCacheTTL(context,appTime)
+        appCache = AppCacheTTL(context, appTime)
     }
 
     @Test
-    fun `updateTime hace x `() {
+    fun `updateTime guarda la hora actual con la clave indicada`() {
+        // Given
+        every { appTime.currentTimeToLong() } returns 1_000L
+
+        // When
+        appCache.updateTime("heroes")
+
+        // Then
+        verify(exactly = 1) { editor.putLong("heroes", 1_000L) }
+        verify(exactly = 1) { editor.apply() }
     }
 
     @Test
-    fun updateTime() {
+    fun `isExpired devuelve false si no ha pasado el ttl`() {
+        // Given
+        every { sharedPref.getLong("heroes", -1) } returns 1_000L
+        every { appTime.currentTimeToLong() } returns 1_500L
+
+        // When
+        val result = appCache.isExpired("heroes", ttl = 1_000L)
+
+        // Then
+        assertFalse(result)
     }
 
     @Test
-    fun isExpired() {
+    fun `isExpired devuelve true si ha pasado justo el ttl`() {
+        // Given
+        every { sharedPref.getLong("heroes", -1) } returns 1_000L
+        every { appTime.currentTimeToLong() } returns 2_000L
+
+        // When
+        val result = appCache.isExpired("heroes", ttl = 1_000L)
+
+        // Then
+        assertTrue(result)
     }
 
+    @Test
+    fun `isExpired devuelve true si ha pasado mas del ttl`() {
+        // Given
+        every { sharedPref.getLong("heroes", -1) } returns 1_000L
+        every { appTime.currentTimeToLong() } returns 5_000L
+
+        // When
+        val result = appCache.isExpired("heroes", ttl = 1_000L)
+
+        // Then
+        assertTrue(result)
+    }
+
+    @Test
+    fun `isExpired devuelve true si la clave nunca se ha guardado`() {
+        // Given
+        every { sharedPref.getLong("heroes", -1) } returns -1L
+        every { appTime.currentTimeToLong() } returns 5_000L
+
+        // When
+        val result = appCache.isExpired("heroes", ttl = 1_000L)
+
+        // Then
+        assertTrue(result)
+    }
 }
