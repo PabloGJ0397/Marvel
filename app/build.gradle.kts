@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.gson)
     implementation(libs.kotlinx.serializationJson)
+    implementation(libs.coil)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockk.android)

@@ -12,6 +12,7 @@ gsonVersion= "2.15.0"
 kotlinxSerializationJson = "1.11.0"
 kotlin = "2.3.0"
 mockkAndroid = "1.14.11"
+coil = "2.7.0"
 
 
 [libraries]
@@ -27,6 +28,7 @@ gson = {group = "com.google.code.gson", name = "gson", version.ref = "gsonVersio
 kotlinx-serializationJson = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 mockk-agent = { module = "io.mockk:mockk-agent", version.ref = "mockkAndroid" }
 mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockkAndroid" }
+coil = { module = "io.coil-kt:coil", version.ref = "coil" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
