@@ -13,7 +13,14 @@ class SuperheroDataRepository (private val xmlLocalDataSource: SuperheroXmlLocal
 ):
     SuperHeroRepository {
     override fun getAll(): List<SuperHero> {
-       return xmlLocalDataSource.findAll()
+        val savedSource = xmlLocalDataSource.findAll()
+        if (savedSource.isNotEmpty()){
+            return savedSource
+        }
+        val newSource = superHeroMockRemoteDataSource.obtainAll()
+        xmlLocalDataSource.save(newSource)
+        return newSource
+
     }
 
     override fun update(superHero: SuperHero) {

@@ -1,0 +1,17 @@
+package edu.pablogj0397.marvelapp.features.superheroes.presentation.adapter
+
+import android.view.View
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import edu.pablogj0397.marvelapp.R
+import edu.pablogj0397.marvelapp.features.superheroes.domain.SuperHero
+
+class SuperHeroListViewHolder(private val view: View) : RecyclerView.ViewHolder(view) {
+
+    fun bind(superHero: SuperHero){
+        view.findViewById<TextView>(R.id.superhero_name).text = superHero.name
+        view.findViewById<TextView>(R.id.superhero_slug).text = superHero.slug
+        view.findViewById<TextView>(R.id.superhero_occupation).text = superHero.occupation
+    }
+
+}

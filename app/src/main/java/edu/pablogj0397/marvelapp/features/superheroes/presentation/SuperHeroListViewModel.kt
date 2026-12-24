@@ -25,7 +25,7 @@ class SuperHeroListViewModel (private val getSuperHeroUseCase: GetSuperHeroUseCa
         _uiState.value = UiState(isLoading = true)
 
         //2. Mostramos datos
-        _uiState.value = UiState(superHeroes = emptyList())
+        _uiState.value = UiState(superHeroes = getSuperHeroUseCase.invoke())
 
     }
     data class UiState(

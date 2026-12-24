@@ -12,6 +12,8 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.addTextChangedListener
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import edu.pablogj0397.marvelapp.core.cache.AppCacheTTL
 import edu.pablogj0397.marvelapp.core.serialization.GsonJsonSerializer
 import edu.pablogj0397.marvelapp.core.time.LocalAppTime
@@ -21,6 +23,7 @@ import edu.pablogj0397.marvelapp.features.superheroes.data.remote.mock.SuperHero
 import edu.pablogj0397.marvelapp.features.superheroes.domain.GetSuperHeroUseCase
 import edu.pablogj0397.marvelapp.features.superheroes.domain.SuperHero
 import edu.pablogj0397.marvelapp.features.superheroes.presentation.SuperHeroListViewModel
+import edu.pablogj0397.marvelapp.features.superheroes.presentation.adapter.SuperHeroAdapter
 
 class MainActivity : AppCompatActivity() {
 
@@ -42,6 +45,10 @@ class MainActivity : AppCompatActivity() {
         )
 
     }
+    private val superHeroAdapter = SuperHeroAdapter()
+    private lateinit var  rvSuperheroes: RecyclerView
+
+
 
     /**
      * Ciclo de vida: Paso 1 OnCreate
@@ -50,18 +57,23 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        Log.d("MainActivity", "OnCreate")
+        initView()
+        initObserver()
+
+        viewModel.loadSuperHeroes()
+    }
+
+    private fun initView(){
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        Log.d("MainActivity", "OnCreate")
+        rvSuperheroes = findViewById<RecyclerView>(R.id.superhero_list)
+        rvSuperheroes.layoutManager = LinearLayoutManager(this)
+        rvSuperheroes.adapter = superHeroAdapter
 
-
-
-         initObserver()
-
-        viewModel.loadSuperHeroes()
     }
 
     private fun initObserver(){
@@ -75,33 +87,26 @@ class MainActivity : AppCompatActivity() {
      */
     private fun bind(uiState: SuperHeroListViewModel.UiState){
         /** Comprobar los estados de la vista **/
-        if (uiState.isLoading) {
-            //show loading
-        } else {
-            //hide loading
-        }
+        renderLoading(uiState.isLoading)
+        renderError(uiState.hasError)
 
-        if (uiState.hasError){
-            // show error view
-        } else {
-            // hide error view
-        }
+
+
 
         uiState.superHeroes?.let{ superHeroes ->
             if (superHeroes.isEmpty()){
-                //Muestro pantalla de listado vacio
+                renderEmptySuperheroList()
             } else {
-                //Muestro el listado de superheroes
-                //Montar la info en un recyclerView
+              renderSuperheroList(superHeroes)
             }
         }
     }
-    private fun renderUi(superHero: SuperHero){
-        val superheroLayout = findViewById<ConstraintLayout>(R.id.superhero_layout)
-        val labelNameSuperHero =
-            superheroLayout.findViewById<TextView>(R.id.superhero_name)
-            labelNameSuperHero.text = superHero.name
-        val labelSlugSuperHero = superheroLayout.findViewById<TextView>(R.id.superhero_slug)
-            labelSlugSuperHero.text = superHero.slug
+
+    private fun renderLoading(isLoading: Boolean){}
+    private fun renderError(hasError: Boolean){}
+    private fun renderEmptySuperheroList(){}
+    private fun renderSuperheroList(superheroes: List<SuperHero>){
+        this.superHeroAdapter.submitList(superheroes)
     }
+
 }
