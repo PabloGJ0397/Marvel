@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.util.Log
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -11,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -88,10 +90,8 @@ class MainActivity : AppCompatActivity() {
     private fun bind(uiState: SuperHeroListViewModel.UiState){
         /** Comprobar los estados de la vista **/
         renderLoading(uiState.isLoading)
+
         renderError(uiState.hasError)
-
-
-
 
         uiState.superHeroes?.let{ superHeroes ->
             if (superHeroes.isEmpty()){
@@ -102,7 +102,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderLoading(isLoading: Boolean){}
+    private fun renderLoading(isLoading: Boolean){
+       val loadingView =  findViewById<ProgressBar>(R.id.loading)
+        loadingView.isVisible = isLoading
+    }
     private fun renderError(hasError: Boolean){}
     private fun renderEmptySuperheroList(){}
     private fun renderSuperheroList(superheroes: List<SuperHero>){
